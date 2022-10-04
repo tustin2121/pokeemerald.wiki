@@ -10,7 +10,7 @@ Adding a version to the save data is simple and easy. If you've already released
 
 First, in order to maintain backwards compatibility, we will need to save off the structure of the previous save file. Create a new file `include/save.v0.h` and add header guards like the other include files have. Now head into your `include/global.h` file and copy save file structures over!
 
-What structures you copy over depends on what kind of edits you plan to make to the save structure. At minimum, you'll want to be copying the entiery of `struct SaveBlock2` and `struct SaveBlock1`. However, if you're planning on changing any of the substructures, you'll want to copy those over as well.
+What structures you copy over depends on what kind of edits you plan to make to the save structure. At minimum, you'll want to be copying the entirety of `struct SaveBlock2` and `struct SaveBlock1`. However, if you're planning on changing any of the substructures, you'll want to copy those over as well.
 
 Importantly: every structure you copy, you should rename the structure by suffixing `_v0`. As in, `struct SaveBlock2_v0` and `struct SaveBlock1_v0`. This indicates that these structures are for "version 0" of the save data. (Version 0 is the version before we implement save data versioning.)
 
