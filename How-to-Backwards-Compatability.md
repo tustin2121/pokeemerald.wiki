@@ -39,7 +39,27 @@ Here's why we're doing this:
 - So in the future, when loading the save file, we check the first byte of the save structure, where normally the first letter of the player name would be. If it is NOT a 0xFF, then it is a version 0 save. If it IS a 0xFF, then we know there's a save version we can read.
 - (Side note, due to struct padding rules, there's an unused byte, marked above. Feel free to put a game id or something in there, but that's outside the scope of this tutorial.)
 
-Now that we have a field for save versions, time to fill that in! In `new_game.c`:
+## Step 3: Assigning the version number
+
+Now that we have a field for save versions, time to fill that in! 
+
+In `include/constants/global.h`: 
+
+```diff
+ #define LANGUAGE_SPANISH  7
+ #define NUM_LANGUAGES     7
+ 
++#define SAVE_VERSION_0 0
++#define SAVE_VERSION_1 1
+ 
+ #define GAME_VERSION (VERSION_EMERALD)
+ #define GAME_LANGUAGE (LANGUAGE_ENGLISH)
++#define SAVE_VERSION (SAVE_VERSION_1)
+```
+
+(Feel free to come up with more descriptive names. My hack names the save versions after a yearly release.)
+
+In `new_game.c`:
 
 ```diff
  void NewGameInitData(void)
@@ -49,14 +69,88 @@ Now that we have a field for save versions, time to fill that in! In `new_game.c
  
      gDifferentSaveFile = TRUE;
 +    gSaveBlock2Ptr->_saveSentinel = 0xFF;
-+    gSaveBlock2Ptr->saveVersion = 0xFF;
++    gSaveBlock2Ptr->saveVersion = SAVE_VERSION;
      gSaveBlock2Ptr->encryptionKey = 0;
      ZeroPlayerPartyMons();
      ZeroEnemyPartyMons();
 ```
 
-
-
 # Part 2: Warning the Player
+
+(TODO: )
+
+In `save.h`:
+```diff
+ #define SAVE_STATUS_EMPTY    0
+ #define SAVE_STATUS_OK       1
+ #define SAVE_STATUS_CORRUPT  2
+ #define SAVE_STATUS_NO_FLASH 4
++#define SAVE_STATUS_OUTDATED 10
+ #define SAVE_STATUS_ERROR    0xFF
+```
+
+In `save.c`:
+
+```diff
+ static u8 TryLoadSaveSlot(u16 sectorId, struct SaveSectorLocation *locations)
+ {
+     u8 status;
+     gReadWriteSector = &gSaveDataBuffer;
+     if (sectorId != FULL_SAVE_SLOT)
+     {
+         // This function may not be used with a specific sector id
+         status = SAVE_STATUS_ERROR;
+     }
+     else
+     {
+         status = GetSaveValidStatus(locations);
+         CopySaveSlotData(FULL_SAVE_SLOT, locations);
+     }
+ 
++    if (status == 1) {
++        if (gSaveBlock2Ptr->gameVersion.sentinel != 0xFF)
++            status = SAVE_STATUS_OUTDATED;
++        if (gSaveBlock2Ptr->gameVersion.gameId != GAME_VERSION)
++            status = SAVE_STATUS_OUTDATED;
++    }
+ 
+     return status;
+ }
+```
+
+In `main_menu.c`:
+
+```diff
+ static void Task_MainMenuCheckSaveFile(u8 taskId)
+ {
+@@ ...
+        switch (gSaveFileStatus)
+        {
+            case SAVE_STATUS_OK:
+                tMenuType = HAS_SAVED_GAME;
+                if (IsMysteryGiftEnabled())
+                    tMenuType++;
+                gTasks[taskId].func = Task_MainMenuCheckBattery;
+                break;
+            case SAVE_STATUS_CORRUPT:
+                CreateMainMenuErrorWindow(gText_SaveFileErased);
+                tMenuType = HAS_NO_SAVED_GAME;
+                gTasks[taskId].func = Task_WaitForSaveFileErrorWindow;
+                break;
++           case SAVE_STATUS_OUTDATED:
++                CreateMainMenuErrorWindow(gText_SaveFileOld);
++                tMenuType = HAS_SAVED_GAME;
++                gTasks[taskId].func = Task_WaitForSaveFileErrorWindow;
++                break;
+            case SAVE_STATUS_ERROR:
+                CreateMainMenuErrorWindow(gText_SaveFileCorrupted);
+                gTasks[taskId].func = Task_WaitForSaveFileErrorWindow;
+```
+
+In `strings.c`:
+
+```diff
++const u8 gText_SaveFileOld[] = _("Your save file is for an older\nrelease of HACK NAME HERE.\pYour save will be updated to the new version.\nPlease back up your old save if\lyou wish to keep it.");
+```
 
 # Part 3: Migrating the Saves
