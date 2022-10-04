@@ -108,9 +108,9 @@ In `save.c`:
      }
  
 +    if (status == 1) {
-+        if (gSaveBlock2Ptr->gameVersion.sentinel != 0xFF)
++        if (gSaveBlock2Ptr->_saveSentinel != 0xFF)
 +            status = SAVE_STATUS_OUTDATED;
-+        if (gSaveBlock2Ptr->gameVersion.gameId != GAME_VERSION)
++        if (gSaveBlock2Ptr->saveVersion != GAME_VERSION)
 +            status = SAVE_STATUS_OUTDATED;
 +    }
  
