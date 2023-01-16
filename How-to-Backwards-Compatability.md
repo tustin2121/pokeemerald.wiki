@@ -154,3 +154,9 @@ In `strings.c`:
 ```
 
 # Part 3: Migrating the Saves
+
+(TODO: Example of how to migrate a save, assigning everything to the new save structure using the exploded heap.)
+
+(TODO: Instead of copying ->mapView, use `SetContinueGameWarpToHealLocation(->lastHealLocation)` to set a location for the player to appear at, and to avoid loading bad mapView / event object data and put the player into a known location.)
+
+
