@@ -159,4 +159,9 @@ In `strings.c`:
 
 (TODO: Instead of copying ->mapView, use `SetContinueGameWarpToHealLocation(->lastHealLocation)` to set a location for the player to appear at, and to avoid loading bad mapView / event object data and put the player into a known location.)
 
+https://user-images.githubusercontent.com/794812/221381136-4a7d1a1f-abe5-4d9c-924b-e8cb8a03f3e6.mp4
+
+
+
+![pokeemerald-0](https://user-images.githubusercontent.com/794812/221378099-81387a56-ded8-4516-a6cc-9ae6d603f8c0.png)
 
